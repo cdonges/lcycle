@@ -51,6 +51,8 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      DOCKER_BUILD_RECORD_UPLOAD: false # or its build logs end up in the release
     permissions:
       contents: read
       packages: write
