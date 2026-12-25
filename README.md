@@ -76,7 +76,7 @@ The web version is pushed as a Docker image to `ghcr.io/cdonges/lcycle` (not for
     docker compose up -d --build      # the same, built from this folder
 
 To make a release, set `version` in `package.json`, commit, and push a matching tag such as
-`v1.0.0`. That creates a GitHub release with all the files.
+`v0.0.1`. That creates a GitHub release with all the files.
 
 Nothing is signed with a paid certificate, so Windows and macOS warn on first start. On a Mac, use
 System Settings > Privacy & Security > Open Anyway. Each APK build has a new debug key, so uninstall

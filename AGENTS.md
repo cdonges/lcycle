@@ -57,6 +57,9 @@ a circuit is fair. If a change breaks these tests, retune `pace` rather than loo
 - `MainActivity` hides the system bars and blocks the edge "back" swipe, which would otherwise
   clash with the steering slider.
 - Keep all `@capacitor/*` packages on the same major version. Version 9 needs Node 24; we use 8.
-- Not yet verified: the Android project has never been compiled, and the Windows and macOS builds
-  have never been run. Update this line once they have.
+- `.github/workflows/build.yml` builds every version on each push and starts the Windows, macOS and
+  Docker ones. Its steps also run locally: `packaging/flatpak.sh`, `packaging/windows.nsi`, `Dockerfile`.
+- `version` in `package.json` is the only version number. The APK and the installer read it, and a
+  release tag must match it.
+- Not yet verified: the game has never been played on a real Android phone. Update this line once it has.
 - `dist/` and `node_modules/` are generated. Do not edit or commit them.
