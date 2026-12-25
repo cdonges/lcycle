@@ -98,3 +98,6 @@ button:focus-visible { outline: 2px solid var(--print); outline-offset: 2px; bor
   top: calc((1 - var(--v)) / 2 * (100% - 46px));
 }
 #throttle .legend { flex-direction: column; padding: 14px 0 14px 14px; width: 66px; }
+
+.repo { flex: none; align-self: center; padding: 8px 16px; margin-bottom: -8px; color: inherit; text-underline-offset: 3px; }
+.repo:focus-visible { outline: 2px solid var(--print); border-radius: 4px; }

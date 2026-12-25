@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, screen } from 'electron';
+import { app, BrowserWindow, Menu, screen, shell } from 'electron';
 import { fileURLToPath } from 'node:url';
 
 const page = fileURLToPath(new URL('../www/index.html', import.meta.url));
@@ -15,6 +15,11 @@ function open() {
       win.setFullScreen(!win.isFullScreen());
       e.preventDefault();
     }
+  });
+  // Links open in the user's browser, never in a window of the game.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) shell.openExternal(url);
+    return { action: 'deny' };
   });
   win.loadFile(page);
 }

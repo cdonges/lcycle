@@ -56,8 +56,8 @@ $('gameA').onclick = () => start('A');
 $('gameB').onclick = () => start('B');
 $('pause').onclick = () => pause();
 $('sound').onclick = mute;
-// Buttons must not keep focus, or Space (brake) would press them again.
-for (const b of document.querySelectorAll('button')) b.addEventListener('click', () => b.blur());
+// Nothing may keep focus, or Space (brake) and Enter (start) would press it again.
+for (const b of document.querySelectorAll('button, a')) b.addEventListener('click', () => b.blur());
 
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
