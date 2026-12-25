@@ -1,7 +1,7 @@
 {
   "name": "lcycle",
   "productName": "LCycle",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Motorcycle racing in the style of an 80s handheld LCD game",
   "private": true,
   "type": "module",

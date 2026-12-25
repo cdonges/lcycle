@@ -22,6 +22,8 @@ The sliders stay where you leave them. The driving keys move the same sliders: h
 let go to leave it there. Near the middle means straight ahead, or no throttle or brake.
 A crash stops the bike and puts both sliders back in the middle.
 
+A lit button is on: the game being played, pause, or sound.
+
 Until you start, the game plays a demo by itself, with DEMO flashing. Moving a slider or pressing
 a driving key starts Game A.
 

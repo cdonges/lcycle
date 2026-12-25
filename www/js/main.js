@@ -52,21 +52,47 @@ function mute() {
   store.set('muted', buzzer.muted ? '1' : '0');
 }
 
-$('gameA').onclick = () => start('A');
-$('gameB').onclick = () => start('B');
-$('pause').onclick = () => pause();
-$('sound').onclick = mute;
+const buttons = { gameA: () => start('A'), gameB: () => start('B'), pause: () => pause(), sound: mute };
+const SHORTCUTS = { Digit1: 'gameA', Digit2: 'gameB', KeyP: 'pause', Escape: 'pause', KeyM: 'sound' };
+const PRESS_MS = 160; // even a quick tap must be seen
+
+function showPress(button) {
+  button.classList.add('down');
+  button.pressedAt = performance.now();
+}
+function showRelease(button) {
+  const { pressedAt } = button;
+  setTimeout(() => {
+    if (button.pressedAt === pressedAt) button.classList.remove('down');
+  }, Math.max(0, pressedAt + PRESS_MS - performance.now()));
+}
+/** Buttons stay down and lit while what they stand for is on. */
+function showStates() {
+  const lit = {
+    gameA: playing() && game.mode === 'A', gameB: playing() && game.mode === 'B', pause: paused, sound: !buzzer.muted,
+  };
+  for (const id in lit) $(id).setAttribute('aria-pressed', lit[id]);
+}
+
+for (const [id, action] of Object.entries(buttons)) {
+  const button = $(id);
+  button.addEventListener('click', action);
+  button.addEventListener('pointerdown', () => showPress(button));
+  for (const end of ['pointerup', 'pointercancel', 'pointerleave']) {
+    button.addEventListener(end, () => button.classList.contains('down') && showRelease(button));
+  }
+}
 // Nothing may keep focus, or Space (brake) and Enter (start) would press it again.
 for (const b of document.querySelectorAll('button, a')) b.addEventListener('click', () => b.blur());
 
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.code === 'Digit1' || (e.code === 'Enter' && !playing())) start('A');
-  else if (e.code === 'Digit2') start('B');
-  else if (e.code === 'KeyP' || e.code === 'Escape') pause();
-  else if (e.code === 'KeyM') mute();
-  else return;
+  const id = e.code === 'Enter' && !playing() ? 'gameA' : SHORTCUTS[e.code];
+  if (!id) return;
   e.preventDefault();
+  showPress($(id));
+  showRelease($(id));
+  buttons[id]();
 });
 addEventListener('blur', () => pause(true));
 document.addEventListener('visibilitychange', () => {
@@ -102,6 +128,7 @@ function frame(now) {
     lcdOwed %= LCD_CLOCK;
     if (Math.abs(game.x - lane) > 0.58) lane = game.lane; // no flicker between two lanes
     on = segmentsFor(game, { high, muted: buzzer.muted, paused, time, lane });
+    showStates();
   }
   lcd.draw(on, dt);
   requestAnimationFrame(frame);

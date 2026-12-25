@@ -15,6 +15,8 @@ const swap = (from, to) => {
   html = html.replace(from, () => to);
 };
 swap('<link rel="stylesheet" href="style.css">', `<style>\n${css}</style>`);
+const icon = await readFile('www/favicon.png', 'base64');
+swap('href="favicon.png"', `href="data:image/png;base64,${icon}"`);
 swap('<script type="module" src="js/main.js"></script>\n', '');
 swap("default-src 'self'; style-src 'self' 'unsafe-inline'", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'");
 swap("img-src 'self' data:", 'img-src data:');

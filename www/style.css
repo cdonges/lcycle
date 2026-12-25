@@ -48,20 +48,41 @@ canvas {
 }
 
 .buttons { display: flex; gap: 10px; flex: none; }
+/* The cap stands proud of the case. Lit and lower: switched on. Dark and flat: being pressed. */
 button {
   flex: 1;
-  min-height: 48px;
-  padding: 24px 0 0;
+  min-height: 50px;
+  padding: 36px 0 0;
+  position: relative;
   border: 0;
-  background:
-    radial-gradient(ellipse at 50% 30%, #fff4, #0000 60%) center 3px / 44px 18px no-repeat,
-    linear-gradient(var(--red), var(--red)) center 3px / 44px 18px no-repeat;
+  background: none;
   font: inherit; color: inherit;
   text-transform: uppercase;
   cursor: pointer;
   touch-action: manipulation;
 }
-button:active { opacity: .7; transform: translateY(1px); }
+button::before {
+  --rise: 6px;
+  content: "";
+  position: absolute;
+  left: 50%; top: 3px;
+  width: 50px; height: 22px; margin-left: -25px;
+  border-radius: 5px;
+  background: linear-gradient(#b93436, #94262a);
+  transform: translateY(calc(6px - var(--rise)));
+  box-shadow: inset 0 1px 0 #fff5, 0 var(--rise) 0 #57151a, 0 calc(var(--rise) + 3px) 4px #0006;
+  transition: transform 60ms, box-shadow 60ms;
+}
+button[aria-pressed="true"]::before {
+  --rise: 2px;
+  background: radial-gradient(ellipse at 50% 45%, #ffd9a0, #ff6a3c 45%, #d8302c);
+  box-shadow: inset 0 1px 2px #0005, 0 var(--rise) 0 #57151a, 0 0 10px 2px #ff5a3cb0;
+}
+button.down::before {
+  --rise: 0px;
+  background: #4d1216;
+  box-shadow: inset 0 3px 5px #000a, 0 0 0 2px #0005;
+}
 button:focus-visible { outline: 2px solid var(--print); outline-offset: 2px; border-radius: 4px; }
 
 .pads { flex: 1; min-height: 0; max-height: 360px; display: flex; gap: 20px; }
