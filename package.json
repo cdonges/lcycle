@@ -1,0 +1,26 @@
+{
+  "name": "lcycle",
+  "productName": "LCycle",
+  "version": "1.0.0",
+  "description": "Motorcycle racing in the style of an 80s handheld LCD game",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "build:desktop": "node desktop/package.js",
+    "build:web": "node web/build.js",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:run": "cap run android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2"
+  }
+}

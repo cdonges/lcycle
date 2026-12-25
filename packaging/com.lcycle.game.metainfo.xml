@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.lcycle.game</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>LCycle</name>
+  <summary>Motorcycle racing like an 80s handheld</summary>
+  <description>
+    <p>Race a motorcycle through five circuits on the screen of an 80s handheld LCD game. Overtake the rivals, brake for the bends, and finish high enough to reach the next round.</p>
+  </description>
+  <launchable type="desktop-id">com.lcycle.game.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+</component>

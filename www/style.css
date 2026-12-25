@@ -1,0 +1,100 @@
+/* A two-tone handheld: brushed faceplate on a dark red shell. */
+:root {
+  --shell: #6e1b22;
+  --plate: #c9c5b8;
+  --print: #2b2a28;
+  --red: #a32a2c;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #17110f; }
+body {
+  font: bold 11px "Arial Narrow", "Roboto Condensed", Arial, Helvetica, sans-serif;
+  color: var(--print);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none; overscroll-behavior: none;
+}
+/* Always upright. It fills a phone, and stands in the middle of anything wider. */
+.case {
+  width: min(100vw, 60vh);
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 12px;
+  padding:
+    max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background:
+    repeating-linear-gradient(90deg, #fff1 0 1px, #0000 1px 3px, #0000000a 3px 4px),
+    linear-gradient(#d6d2c6, var(--plate) 45%, #b7b3a6);
+  border: 7px solid var(--shell);
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1.5px #0006;
+}
+.logo { width: 46%; max-width: 230px; flex: none; align-self: center; }
+.logo g { stroke: var(--print); }
+.logo .stripe { stroke: var(--red); stroke-width: 4; }
+
+.bezel { flex: none; padding: 12px; }
+canvas {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  display: block;
+  border-radius: 3px;
+  background: #b4bda3;
+  box-shadow: 0 0 0 1.5px #000, 0 0 0 10px #211f1e, 0 0 0 12px var(--red), inset 0 0 8px #0008;
+}
+
+.buttons { display: flex; gap: 10px; flex: none; }
+button {
+  flex: 1;
+  min-height: 48px;
+  padding: 24px 0 0;
+  border: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, #fff4, #0000 60%) center 3px / 44px 18px no-repeat,
+    linear-gradient(var(--red), var(--red)) center 3px / 44px 18px no-repeat;
+  font: inherit; color: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active { opacity: .7; transform: translateY(1px); }
+button:focus-visible { outline: 2px solid var(--print); outline-offset: 2px; border-radius: 4px; }
+
+.pads { flex: 1; min-height: 0; max-height: 360px; display: flex; gap: 20px; }
+.pad { min-width: 0; min-height: 0; display: flex; gap: 8px; cursor: grab; touch-action: none; --v: 0; }
+.pad:active { cursor: grabbing; }
+.legend { display: flex; justify-content: space-between; text-transform: uppercase; }
+.track {
+  position: relative;
+  border-radius: 9px;
+  background: #1d1b1a;
+  box-shadow: inset 0 2px 5px #000, 0 1px 0 #fff8;
+}
+.knob {
+  position: absolute;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(var(--grip), #0004 0 2px, #fff3 2px 3px, #0000 3px 7px) center / 60% 60% no-repeat,
+    linear-gradient(#c23a3a, #8a2024);
+  box-shadow: 0 3px 6px #000a, inset 0 1px 0 #fff5;
+}
+#steer { flex: 1.5; flex-direction: column; justify-content: center; }
+#steer .track { height: 34px; }
+#steer .knob {
+  --grip: 90deg;
+  width: 46px; height: 58px; top: -12px;
+  left: calc((var(--v) + 1) / 2 * (100% - 46px));
+}
+#steer .legend { padding-top: 12px; }
+#throttle { flex: 1; justify-content: center; }
+#throttle .track { width: 34px; }
+#throttle .knob {
+  --grip: 0deg;
+  height: 46px; width: 62px; left: -14px;
+  top: calc((1 - var(--v)) / 2 * (100% - 46px));
+}
+#throttle .legend { flex-direction: column; padding: 14px 0 14px 14px; width: 66px; }

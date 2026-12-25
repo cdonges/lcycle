@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=LCycle
+Comment=Motorcycle racing in the style of an 80s handheld LCD game
+Exec=lcycle
+Icon=com.lcycle.game
+Categories=Game;ArcadeGame;

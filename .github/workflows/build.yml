@@ -1,0 +1,181 @@
+# Builds every version. Files appear under the run's "Artifacts".
+# Pushing a tag such as v1.0.0 (matching package.json) also creates a GitHub release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm test
+      - name: Tag must match the version in package.json
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run android:sync
+      - run: ./gradlew --no-daemon assembleDebug
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk LCycle-android.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: LCycle-android.apk, if-no-files-found: error }
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with: { context: ., load: true, tags: 'lcycle:test' }
+      - name: Check that the image serves the game
+        run: |
+          docker run -d --name lcycle -p 8080:8080 lcycle:test
+          curl -sS --fail --retry 10 --retry-all-errors --retry-delay 1 localhost:8080 | grep -q '<title>LCycle</title>'
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+      - uses: docker/login-action@v4
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        if: github.event_name != 'pull_request'
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  windows:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis
+      - run: npm ci
+      - run: npm run build:desktop -- win32
+      - run: makensis -V2 "-DVERSION=$(node -p "require('./package.json').version")" packaging/windows.nsi
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: dist/LCycle-Setup.exe, if-no-files-found: error }
+
+  windows-check:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: windows }
+      - name: Install, start and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = "$env:LOCALAPPDATA\Programs\LCycle"
+          Start-Process .\LCycle-Setup.exe -ArgumentList '/S' -Wait
+          $app = Start-Process "$dir\LCycle.exe" -PassThru
+          Start-Sleep 8
+          if ($app.HasExited) { throw "LCycle exited with code $($app.ExitCode)" }
+          Get-Process LCycle | Stop-Process -Force
+          Start-Sleep 2
+          # _?= makes the uninstaller run in place, so that -Wait really waits
+          Start-Process "$dir\Uninstall.exe" -ArgumentList '/S', "_?=$dir" -Wait
+          if (Test-Path "$dir\LCycle.exe") { throw 'Uninstall left the game behind' }
+
+  flatpak:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run build:desktop -- linux
+      - run: sh packaging/flatpak.sh
+      - uses: actions/upload-artifact@v7
+        with: { name: linux-flatpak, path: dist/LCycle.flatpak, if-no-files-found: error }
+
+  mac:
+    needs: test
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:desktop -- darwin
+      - name: Sign locally (no Apple certificate) and zip
+        run: |
+          for arch in arm64 x64; do
+            app="dist/LCycle-darwin-$arch/LCycle.app"
+            codesign --force --deep --sign - "$app"
+            codesign --verify --deep --strict "$app"
+            ditto -c -k --keepParent "$app" "dist/LCycle-mac-$arch.zip"
+          done
+      - name: Check that it starts
+        run: |
+          "dist/LCycle-darwin-$(node -p process.arch)/LCycle.app/Contents/MacOS/LCycle" &
+          sleep 8
+          kill $!
+      - uses: actions/upload-artifact@v7
+        with: { name: mac, path: dist/LCycle-mac-*.zip, if-no-files-found: error }
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [android, docker, windows, windows-check, flatpak, mac]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: files, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" files/* --title "LCycle $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

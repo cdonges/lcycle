@@ -1,0 +1,16 @@
+# Runs the web version at http://localhost:8080
+#   docker compose up -d            use the image built by GitHub
+#   docker compose up -d --build    build it from this folder instead
+services:
+  lcycle:
+    image: ghcr.io/cdonges/lcycle:main
+    build: .
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp # the only place nginx writes to
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

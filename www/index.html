@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>LCycle</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main class="case">
+  <svg class="logo" viewBox="0 0 196 44" role="img" aria-label="LCycle">
+    <g fill="none" stroke-width="7" stroke-linejoin="round" transform="skewX(-14) translate(14 0)">
+      <path d="M5 6V32H23 M53 6H37L32 11V27L37 32H53 M61 6V14L70 20L79 14V6M70 20V32 M108 6H92L87 11V27L92 32H108 M117 6V32H135 M164 6H144V32H164M144 19H160"/>
+    </g>
+    <path class="stripe" d="M2 39.5H168"/>
+  </svg>
+  <section class="bezel"><canvas id="lcd" aria-label="LCD screen"></canvas></section>
+  <section class="buttons">
+    <button id="gameA">Game A</button>
+    <button id="gameB">Game B</button>
+    <button id="pause">Pause</button>
+    <button id="sound">Sound</button>
+  </section>
+  <section class="pads">
+    <div class="pad" id="steer" aria-label="Steering slider">
+      <div class="track"><div class="knob"></div></div>
+      <div class="legend"><span>Left</span><span>Right</span></div>
+    </div>
+    <div class="pad" id="throttle" aria-label="Throttle and brake slider">
+      <div class="track"><div class="knob"></div></div>
+      <div class="legend"><span>Throttle</span><span>Brake</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

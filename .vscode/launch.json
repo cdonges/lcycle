@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Electron: main process",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron",
+      "windows": { "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron.cmd" },
+      "runtimeArgs": ["--remote-debugging-port=9222", "."],
+      "env": { "ELECTRON_RUN_AS_NODE": null },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Electron: game page (attach)",
+      "type": "chrome",
+      "request": "attach",
+      "port": 9222,
+      "timeout": 20000,
+      "webRoot": "${workspaceFolder}/www"
+    },
+    {
+      "name": "Tests",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/test/game.test.js",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Play and debug",
+      "configurations": ["Electron: main process", "Electron: game page (attach)"],
+      "stopAll": true,
+      "presentation": { "order": 1 }
+    }
+  ]
+}
